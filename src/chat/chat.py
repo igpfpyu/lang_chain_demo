@@ -1,6 +1,7 @@
 import os
 import sqlite3
-from fastapi import APIRouter, HTTPException
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, APIRouter, HTTPException, Request
 
 # LangChain 的聊天模型封装。ChatOpenAI 同时兼容 OpenAI 以及任何
 # 暴露 OpenAI 格式接口的服务（DeepSeek、通义、Ollama 等）
@@ -12,7 +13,6 @@ from langchain_core.prompts import ChatPromptTemplate
 # StrOutputParser 把模型返回的 AIMessage 对象转成纯字符串，
 # 这样前端拿到的就是干净的文字
 from langchain_core.output_parsers import StrOutputParser
-from langgraph.checkpoint.sqlite import SqliteSaver
 
 from langgraph.graph import StateGraph, MessagesState
 from fastapi.responses import StreamingResponse
@@ -21,7 +21,7 @@ from src.chat.models import ChatRequest
 from langchain.agents import create_agent
 from langchain_core.tools import tool
 from dotenv import load_dotenv
-from langgraph.checkpoint.memory import MemorySaver
+# from langgraph.checkpoint.memory import MemorySaver
 
 # SqliteSaver不支持异步
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
@@ -33,7 +33,7 @@ load_dotenv()
 
 
 @tool
-def get_weater(city:str) -> str:
+def get_weather(city:str) -> str:
     """ 获取指定城市的天气，city是城市名称 """
     return f"{city} 的天气：晴，25°C"
 
@@ -55,6 +55,10 @@ parser = StrOutputParser()
 
 chain = prompt | model | parser
 
+
+def estimate_tokens(messages):
+    return int(sum(len(m.content) for m in messages) * 0.6)
+
 async def call_model(state:MessagesState):
     """
         这个函数就是一个“节点”：接收当前完整的 messages 列表，
@@ -71,24 +75,30 @@ async def call_model(state:MessagesState):
         state["messages"],
         max_tokens=2000,    # 按 token 预算控制
         strategy="last",    # 保留最新的
-        token_counter=len,  # 用你的模型来计数（用模型计数时会报错）
+        token_counter=estimate_tokens,  # 用你的模型来计数（用模型计数时会报错）
         include_system=True # 系统消息通常要保留
     )
     response = await model.ainvoke(trimmed)
     return {"messages": [response]}
 # 3) 构建图：一个节点 + 编译时挂上 checkpointer
-with AsyncSqliteSaver.from_conn_string("chat.db") as checkpointer:
-    # conn = sqlite3.connect("chat.db", check_same_thread=False)
-    builder = StateGraph(MessagesState)
-    builder.add_node("model", call_model) # 节点名叫 "model"
-    builder.add_edge("__start__", "model")# 入口直接到 model
-    builder.add_edge("model", "__end__") # model 执行完结束
-    graph = builder.compile(checkpointer = checkpointer) # ← 关键：挂上记忆
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    async with AsyncSqliteSaver.from_conn_string("chat.db") as saver:
 
-agent = create_agent(model, tools=[get_weater], system_prompt="你是一个助手，需要天气信息时调用工具")
+    # conn = sqlite3.connect("chat.db", check_same_thread=False)
+        builder = StateGraph(MessagesState)
+        builder.add_node("model", call_model) # 节点名叫 "model"
+        builder.add_edge("__start__", "model")# 入口直接到 model
+        builder.add_edge("model", "__end__") # model 执行完结束
+    # graph = builder.compile(checkpointer = checkpointer) # ← 关键：挂上记忆
+        await saver.setup()
+        app.state.graph = builder.compile(checkpointer=saver)
+        yield
+
+agent = create_agent(model, tools=[get_weather], system_prompt="你是一个助手，需要天气信息时调用工具")
 
 @chat_router.post("/chat", summary="chat")
-async def chat(request: ChatRequest, thread_id:str = "default"):
+async def chat(request: ChatRequest, req:Request, thread_id:str = "default"):
     """
         普通问答接口，客户端发一个问题，服务端等模型全部生成完毕后一次书生返回
         适用场景：短问题、不需要实时看到逐字输入的场景。
@@ -103,8 +113,9 @@ async def chat(request: ChatRequest, thread_id:str = "default"):
     try:
         # 注意输入格式变了：graph 期望 {"messages": [...]}，
         # 不再是我们之前 chain 用的 {"question": "..."}
+        graph = req.app.state.graph
         result = await graph.ainvoke({"messages":[("human", request.question)]}, config=config)  # ← 传入 thread_id，checkpointer 会自动读写历史
-        # result = await agent.ainvoke({"messages": [("human",request.question)]})
+        # result = await agent.ainvoke({"messages": [("human",request.question)]}, config=config)
         answer = result["messages"][-1].content
         return {"answer": answer}
     except Exception as e:
@@ -129,10 +140,10 @@ async def chat_stream(request: ChatRequest):
         :return:
         """
         try:
-            async for chunk in chain.astream({"question", request.question}):
+            async for chunk in chain.astream({"question": request.question}):
                 if chunk:
                     yield f"data:{chunk}\n\n"
-            yield "data:[DOME]\n\n"
+            yield "data: [DONE]\n\n"
         except Exception as e:
             yield f"data:[ERROR] {e} \n\n"
     return StreamingResponse(event_generator(), media_type="text/event-stream")
