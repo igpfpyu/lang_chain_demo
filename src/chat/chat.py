@@ -1,5 +1,4 @@
 import os
-import sqlite3
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, APIRouter, HTTPException, Request
 
@@ -84,18 +83,20 @@ async def call_model(state:MessagesState):
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     async with AsyncSqliteSaver.from_conn_string("chat.db") as saver:
-
-    # conn = sqlite3.connect("chat.db", check_same_thread=False)
+        await saver.setup()
         builder = StateGraph(MessagesState)
         builder.add_node("model", call_model) # 节点名叫 "model"
         builder.add_edge("__start__", "model")# 入口直接到 model
         builder.add_edge("model", "__end__") # model 执行完结束
-    # graph = builder.compile(checkpointer = checkpointer) # ← 关键：挂上记忆
-        await saver.setup()
         app.state.graph = builder.compile(checkpointer=saver)
-        yield
 
-agent = create_agent(model, tools=[get_weather], system_prompt="你是一个助手，需要天气信息时调用工具")
+        app.state.agent = create_agent(
+            model,
+            tools=[get_weather],
+            system_prompt="你是一个助手，需要天气信息时调用工具。",
+            checkpointer=saver,
+        )
+        yield
 
 @chat_router.post("/chat", summary="chat")
 async def chat(request: ChatRequest, req:Request, thread_id:str = "default"):
