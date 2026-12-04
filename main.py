@@ -56,8 +56,7 @@ def main():
             "请从{industry}行业的角度，解释一下什么是{topic}"
         )
     ])
-    topic = "工业物联网"
-    prompt_value = prompt.invoke({"topic": topic, "industry":"制造业"})
+    prompt_value = prompt.invoke({"topic": "工业物联网", "industry":"制造业"})
     # print("生成的Prompt 消息：")
     # print(prompt_value.to_messages())
     response = model.invoke(prompt_value)
