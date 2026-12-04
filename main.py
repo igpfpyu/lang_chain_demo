@@ -1,10 +1,9 @@
-import os
 from fastapi import FastAPI
 
 app = FastAPI(
-    title="入门",
-    description="一个最小可运行的LangChain",
-    version="1.0.0",
+    title="langchain_learning",
+    description="langchain_learning",
+    version="0.0.1",
     swagger_ui_parameters={
         "swagger_js_url": "https://cdn.bootcdn.net/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.min.js",
         "swagger_css_url": "https://cdn.bootcdn.net/ajax/libs/swagger-ui/5.17.14/swagger-ui.min.css",
