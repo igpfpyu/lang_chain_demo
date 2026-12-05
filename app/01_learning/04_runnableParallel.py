@@ -36,11 +36,16 @@ def main():
         ("system", "你是一名工业设备维修专家，请提供安全、合理的维修建议。" ),
         ("human", "设备故障描述：{question}\n请给出排查和维修建议。")
     ])
+    maintenance_prompt = ChatPromptTemplate.from_messages([
+        ("system", "你是一名工业设备维修专家，请分析设备是否需要立即停机."),
+        ("human", "设备故障描述：{question}\n专门分析设备是否需要立即停机。")
+    ])
     cause_chain = cause_prompt | model | output_parser
-    risk_prompt = risk_prompt | model | output_parser
+    risk_chain = risk_prompt | model | output_parser
     suggestion_chain= suggestion_prompt | model | output_parser
+    maintenance_chain =  maintenance_prompt| model | output_parser
 
-    parallel_chain = RunnableParallel(cause=cause_chain, risk=risk_prompt, suggestion=suggestion_chain)
+    parallel_chain = RunnableParallel(cause=cause_chain, risk=risk_chain, suggestion=suggestion_chain, maintenance=maintenance_chain)
 
     result = parallel_chain.invoke({"question":"工业设备运行时出现异常振动"})
 
@@ -53,6 +58,8 @@ def main():
 
     print("\n========== 维修建议 ==========")
     print(result["suggestion"])
+    print("\n========== 停机状态 ==========")
+    print(result["maintenance"])
 
 if __name__ == "__main__":
     main()
