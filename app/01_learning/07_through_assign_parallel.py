@@ -23,6 +23,8 @@ def contains_bearing(data:dict) -> bool:
     """判断问题是否包含轴承关键词"""
     return "轴承" in data["question"]
 
+
+
 def analyze_cause(data:dict) -> str:
     """模拟故障原因分析"""
     if data["contains_bearing"] and data["contains_temperature"]:
@@ -34,7 +36,7 @@ def analyze_cause(data:dict) -> str:
     return "当前信息不足，需要补充设备运行数据。"
 
 def analyze_risk(data:dict) -> str:
-    """模拟故障原因分析"""
+    """模拟风险等级判断"""
     if data["contains_temperature"] and data["contains_bearing"]:
         return "中高风险：建议尽快检查轴承温度及运行状态。"
     if data["contains_temperature"]:
@@ -52,6 +54,13 @@ def generate_stop_advice(data:dict) -> str:
     if data["contains_temperature"] and data["contains_bearing"]:
         return "建议立即进行现场检查；是否停机应依据温度阈值、设备规程及现场人员判断。"
     return "根据设备运行状态和现场规程决定是否停机"
+def get_maintenance_priority(data: dict) -> str:
+    if data["contains_bearing"] and data['contains_temperature']:
+        return "high"
+    if data['contains_temperature']:
+        return "medium"
+    return "low"
+
 
 def main():
     input_data={
@@ -67,7 +76,9 @@ def main():
         cause=RunnableLambda(analyze_cause),
         risk=RunnableLambda(analyze_risk),
         maintenance=RunnableLambda(generate_maintenance_advice),
+        maintenance_priority=RunnableLambda(get_maintenance_priority),
         stop_advice=RunnableLambda(generate_stop_advice)
+
     )
 #把并行结果添加回原始数据
     chain = preprocess_chain | RunnablePassthrough.assign(analysis=analysis_parallel)
