@@ -6,10 +6,6 @@ RunnableLambda
     把普通Python函数转换成Runnable，接入LCEL链。
 """
 from langchain_core.runnables import RunnablePassthrough, RunnableLambda
-# chain = RunnablePassthrough()
-# result = chain.invoke({"question":"工业设备运行时出现异常振动"})
-# print("result", result)
-
 
 def process_question(data:dict) -> dict:
     question = data['question'].strip()
