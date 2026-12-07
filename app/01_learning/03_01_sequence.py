@@ -11,7 +11,7 @@
     first: 第一个执行的组件
     middle： 中间执行的组件
     last：最后执行的组件
-
+    简写：chain = step1 | step2 | step3 | step4
 """
 
 from langchain_core.runnables import RunnableSequence, RunnableLambda
