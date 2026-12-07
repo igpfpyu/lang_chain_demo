@@ -17,17 +17,17 @@
 from langchain_core.runnables import RunnableSequence, RunnableLambda
 
 
-def normalize_question(data:dict) -> str:
+def normalize_question(data:dict) -> dict:
     question = data["question"].strip()
-    # return {question}
-    return data["question"].strip()
+    return {"question":question}
+    # return data["question"].strip()
 
-def analyze_question(text:str) -> dict:
-    # question = data['question'].strip()
+def analyze_question(data:dict) -> dict:
+    question = data['question']
     return {
-        "question":text,
-        "contains_temperature":"温度" in text,
-        "contains_bearing":"轴承" in text
+        **data,
+        "contains_temperature":"温度" in question,
+        "contains_bearing":"轴承" in question
     }
 
 def get_risk_level(data:dict) -> dict:
@@ -41,6 +41,17 @@ def get_risk_level(data:dict) -> dict:
         **data,
         "risk_level":risk_level
     }
+def generate_advice(data:dict) -> dict:
+    if data["risk_level"] == "high":
+        advice_text= "建议立即安排现场检查"
+    elif data["risk_level"] == "medium":
+        advice_text= "建议检查设备温度变化趋势"
+    else:
+        advice_text= "建议继续观察设备运行状态"
+    return {
+        "risk_level":data['risk_level'],
+        "advice":advice_text
+    }
 
 def main():
     input_data={
@@ -49,8 +60,9 @@ def main():
     step1 = RunnableLambda(normalize_question)
     step2 = RunnableLambda(analyze_question)
     step3 = RunnableLambda(get_risk_level)
+    step4 = RunnableLambda(generate_advice)
 
-    chain = RunnableSequence(first=step1, middle=[step2], last=step3, name="step")
+    chain = RunnableSequence(first=step1, middle=[step2, step3], last=step4, name="step")
     result = chain.invoke(input_data)
 
 
