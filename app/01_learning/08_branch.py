@@ -58,7 +58,7 @@ def main():
     branch_chain = RunnableBranch(
         (RunnableLambda(is_high_risk), RunnableLambda(emergency_handler)),
         (RunnableLambda(is_medium_risk), RunnableLambda(normal_handler)),
-        RunnableLambda(general_handler),
+        RunnableLambda(general_handler)
     )
     chain = preprocess_chain | branch_chain
     result = chain.invoke(input_data)
