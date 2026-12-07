@@ -62,8 +62,12 @@ def main():
     step3 = RunnableLambda(get_risk_level)
     step4 = RunnableLambda(generate_advice)
 
-    chain = RunnableSequence(first=step1, middle=[step2, step3], last=step4, name="step")
+    # chain = RunnableSequence(first=step1, middle=[step2, step3], last=step4, name="step")
+    # result = chain.invoke(input_data)
+
+    chain = step1 | step2 | step3 | step4
     result = chain.invoke(input_data)
+
 
 
     print("\n========== 原始输入 ==========")
