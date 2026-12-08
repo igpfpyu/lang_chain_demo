@@ -21,27 +21,30 @@ def main():
         "question":"设备运行时出现异常振动"
     }
     invoke_result = analyze_chain.invoke(single_input)
-    rick_result = risk_level.invoke(single_input)
+    risk_result = risk_level.invoke(single_input)
+    combined_chain = (analyze_chain | RunnableLambda(lambda data:{**data, "risk_level":get_risk_level(data)}))
+    combined_result = combined_chain.invoke(single_input)
     print("\n========== invoke ==========")
     print(invoke_result)
     print("\n========== rick ==========")
-    print(rick_result)
+    print(risk_result)
 
+    print('combined_chain', combined_result)
 
     batch_inputs = [
         {"question": "设备运行时出现异常振动"},
         {"question": "电机温度持续升高"},
         {"question": "轴承运行时出现异响"},
     ]
-    bach_result = analyze_chain.batch(batch_inputs)
-    batch_risk_level = risk_level.batch(batch_inputs)
+    batch_result = analyze_chain.batch(batch_inputs)
     print("\n========== batch ==========")
-    for item in bach_result:
-        print(item)
-    print("\n========== bach_risk_level ==========")
-    for item in batch_risk_level:
+    for item in batch_result:
         print(item)
 
+    batch_risk_results = risk_level.batch(batch_inputs)
+    print("\n========== bach_risk_level ==========")
+    for item in batch_risk_results:
+        print(item)
 
     stream_input = {
         "question": "设备运行时出现异常振动",
