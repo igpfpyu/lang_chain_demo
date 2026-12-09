@@ -1,5 +1,5 @@
 """
-    RunnableRetry - 失败重度机制
+    RunnableRetry - 失败重试机制
     - Fallback：当前流程失败后，换一个流程执行
     - Retry：当前流程失败后，再尝试执行当前流程
         - with_retry(retry_if_exception_type=(Exception,), wait_exponential_jitter=True, stop_after_attempt=3) 是 Langchain Runnable 提供的方法
