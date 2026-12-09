@@ -77,7 +77,6 @@ def main():
     )
     print(f"第二次对话：{result2}")
     print("-" * 50)
-
     result3 = history_chain.invoke(
         {"question":"设备运行时出现异常振动，可能是什么原因？"},
         config={"configurable":{"session_id":"device_M002"}}
