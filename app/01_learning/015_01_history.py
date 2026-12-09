@@ -58,11 +58,7 @@ def main():
     # 第三次对话：使用新的会话
     result3 = history_chain.invoke(
         {"question": "刚才那台设备出现了什么问题？"},
-        config={
-            "configurable": {
-                "session_id": "device_M002"
-            }
-        },
+        config={"configurable": { "session_id": "device_M002"}},
     )
 
     print("第三次回答：")
