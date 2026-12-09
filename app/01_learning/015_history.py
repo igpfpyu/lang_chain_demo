@@ -52,8 +52,6 @@ def generate_answer(prompt_value) -> str:
     return f"收到你的问题：{current_question}。 这是本次会话的第一条问题"
 
 
-
-
 chain= prompt | RunnableLambda(generate_answer)
 
 history_chain=RunnableWithMessageHistory(
@@ -88,7 +86,23 @@ def main():
     print(f"第三次对话：{result3}")
     print("-" * 50)
 
-  # 查看 M001 会话保存的消息
+    result4 = history_chain.invoke(
+        {"question": "刚才提到的轴承磨损，应该检查哪些部位？"},
+        config={"configurable": {"session_id": "device_M001"}}
+    )
+
+    print(f"第四次对话：{result4}")
+    print("-" * 50)
+
+    result5 = history_chain.invoke(
+        {"question": "刚才提到的轴承磨损，应该检查哪些部位？"},
+        config={"configurable": {"session_id": "device_M003"}}
+    )
+
+    print(f"第五次对话：{result5}")
+    print("-" * 50)
+
+    # 查看 M001 会话保存的消息
     print("M001 历史消息：")
 
     for message in store["device_M001"].messages:
