@@ -17,7 +17,7 @@ def analyze_device(data:dict) -> str:
     attempt_state['count'] += 1
     print(f"当前是第 {attempt_state['count']} 次尝试")
 
-    if attempt_state["count"] < 5:
+    if attempt_state["count"] < 4:
         raise ConnectionError("设备分析服务连接失败")
 
     return f"设备分析完成：{data['device_info']}"
