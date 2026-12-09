@@ -24,22 +24,29 @@ def primary_analysis(data:dict) -> ConnectionError | str:
     return f"主分析完成:{data['device_info']}"
 
 def fallback_analysis(data:dict) -> str:
+    print("执行第一个备用流程")
+    raise ConnectionError("第一个备用流程也不可用")
+
+def second_fallback(data:dict) -> str:
+    print("执行第二个备用流程")
     return (
         f"备用分析流饭已启动：{data['device_info']}"
         "请人工检查设备状态，必要时按照现场安全规程处理。"
     )
 primary_chain = RunnableLambda(primary_analysis)
+
 fallback_chain = RunnableLambda(fallback_analysis)
 
-safe_chain = primary_chain.with_fallbacks(
-    fallbacks=[fallback_chain],
-    exceptions_to_handle=(ConnectionError,)
-)
+second_chain = RunnableLambda(second_fallback)
+
+safe_chain = primary_chain.with_fallbacks(fallbacks=[fallback_chain, second_chain], exceptions_to_handle=(ConnectionError,))
+
 def main():
     normal_input = {
         "device_info":"M001 设备出现异常振动",
         "simulate_failure":False
     }
+
     normal_result = safe_chain.invoke(normal_input)
 
     print("测试一：")
