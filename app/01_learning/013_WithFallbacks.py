@@ -18,9 +18,9 @@
 """
 from langchain_core.runnables import RunnableLambda
 
-def primary_analysis(data:dict) -> str:
+def primary_analysis(data:dict) -> ConnectionError | str:
     if data['simulate_failure']:
-        return ConnectionError("主分析服务暂时不可用")
+        raise ConnectionError("主分析服务暂时不可用")
     return f"主分析完成:{data['device_info']}"
 
 def fallback_analysis(data:dict) -> str:
@@ -53,5 +53,7 @@ def main():
     failure_result = safe_chain.invoke(failure_input)
     print("测试二：")
     print(failure_result)
+
+
 if __name__ == "__main__":
     main()
