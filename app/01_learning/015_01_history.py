@@ -1,13 +1,11 @@
-import os
-
 from dotenv import load_dotenv
+load_dotenv()
+
 from langchain_core.chat_history import InMemoryChatMessageHistory
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_deepseek import ChatDeepSeek
 from langchain_core.output_parsers import StrOutputParser
-
-load_dotenv()
 
 model = ChatDeepSeek(
     model="deepseek-flash",
