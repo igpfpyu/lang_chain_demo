@@ -63,6 +63,11 @@ def main():
     print(result3)
     print("-" * 50)
 
+    print("M001 历史消息：")
+
+    for message in store["device_M001"].messages:
+        print(f"{message.type}: {message.content}")
+
 
 if __name__ == "__main__":
     main()
