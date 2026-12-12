@@ -15,6 +15,11 @@
             "recent_message":recent_message
         }
     关键字：format
+    将摘要接入聊天历史
+    把摘要文本转换成能够读取的消息，需要用到SystemMessage，将摘要作为系统消息传给模型
+    通常用于向模型提供系统级背景和规则；
+    摘要只是对过往对话的压缩记录，不应该被模型当成高估先级指令
+
 """
 import os
 from dotenv import load_dotenv
