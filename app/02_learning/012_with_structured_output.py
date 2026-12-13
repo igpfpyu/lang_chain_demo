@@ -5,6 +5,10 @@
         这样下游代码能用 issue.issue_type 读取分类， 而不是继续切割一段文字。结构校验保证字段形状符合约定，
         不保证模型给出的原因在事实层面一定正确。
     让模型按 pydantic schema 输出
+    参数：method - 强制模型输出结构化数据的具体技术路径
+            - json_schema:通常为首选 / 默认
+            - function_calling(或 tool_calling) 强制触发工具调用来间接获取结构化输出
+            - json_mode 仅要求模型输出合法的JSON字符串，但不保证该 JSON 符合你特定的Schema的结构
 
 """
 import os
@@ -35,6 +39,8 @@ def main() -> None:
         ),
         ("human", "{report}"),
     ])
+
+
     structured_model = model.with_structured_output(FrontendIssue, method="function_calling")
     chain = prompt | structured_model
     report = (
