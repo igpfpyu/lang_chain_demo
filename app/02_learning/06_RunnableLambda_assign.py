@@ -24,12 +24,15 @@ def normalize_term(inputs:dict[str, str]) -> str:
 
 def main() -> None:
     model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
+
     normalize = RunnableLambda(normalize_term)
     prepare = RunnablePassthrough.assign(normalized_term = normalize)
+
     prompt = ChatPromptTemplate.from_messages([
         ("system", "你是前端导师。面向{audience}，用中文解释术语并举一个例子。"),
         ("human", "请解释 {normalized_term}。回复一句话就可以"),
     ])
+
     chain =prepare | prompt | model | StrOutputParser()
 
     inputs = {"term": "  CORS  ", "audience": "初学者"}
