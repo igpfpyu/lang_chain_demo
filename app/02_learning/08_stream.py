@@ -18,7 +18,7 @@ if not os.getenv("DEEPSEEK_API_KEY"):
 def main() -> None:
     prompt = ChatPromptTemplate.from_messages([
         ("system", "你是前端导师。用中文解释术语，再举一个前端使用场景。"),
-        ("human", "请二句解释 {term}。"),
+        ("human", "请解释 {term}。"),
     ])
     model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
     chain = prompt | model | StrOutputParser()
