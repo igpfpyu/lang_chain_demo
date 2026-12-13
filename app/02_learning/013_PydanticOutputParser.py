@@ -43,7 +43,7 @@ def main() -> None:
 
     try:
         issue = chain.invoke({"report":report})
-    except OutputParserException as exc:
+    except OutputParserException as exc: # 	LangChain 解析失败时抛出的异常，例如缺少必填字段。
         print(f"解析失败：{exc}")
         return
 
