@@ -4,6 +4,10 @@
         - 调用前：从 Pydantic 类生成格式说明，把说明加进 Prompt，告诉模型要输出哪些字段。
         - 调用后，读取回复里的 JSON，用同一个 Pydantic 类验证数据并生成对象
     parser.get_format_instructions() -	生成一段包含 JSON schema 的格式说明。返回字符串。
+
+    with_structured_output和 pydantic的区别在于：前者利用模型原生的结构化输出能力，后者则依赖提示词约束加事后文本解析。对于支持原生结构化输出的模型
+    with_structured-output是首选方案：直接绑定在聊天模型上，通过模型提供商的原生能力（如函数调用、JSON模式）来强制输出符合schema。模型在生成时就被引导去调用一个结构化工具，而非自由输出文本
+
 """
 import os
 from typing import Literal
