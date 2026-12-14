@@ -147,6 +147,11 @@ def main() -> None:
     # 读取完整聊天历史
     history=get_session_history(session_id)
 
+    print("当前工作目录：", Path.cwd())
+    print("历史目录：", HISTORY_DIR.resolve())
+    print("历史目录是否存在：", HISTORY_DIR.exists())
+    print("历史消息数量：", len(history.messages))
+    print("历史文件列表：", list(HISTORY_DIR.glob("*.json")))
     # 执行增量摘要
     summary = process_new_messages(history=history.messages, session_id=session_id, recent_count=20)
     print('当前摘要')
