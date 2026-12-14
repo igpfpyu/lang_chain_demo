@@ -54,20 +54,32 @@ def save_summary(session_id:str,  summary:str, summarized_count:int):
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 
-def process_new_messages(history:list, session_id:str):
+def process_new_messages(history:list, session_id:str, recent_count:int = 20):
+    if recent_count <= 0:
+        raise ValueError("recent_count 必须大于0")
+    # 读取已经保存的摘要
     data = load_summary(session_id)
 
     old_summary = data['summary']
     summarized_count = data["summarized_count"]
-    new_messages = history[summarized_count:]
 
+    # 计算可以纳入摘要的消息边界
+    eligible_count = max(0, len(history) - recent_count)
+
+    if summarized_count < 0 or (summarized_count > eligible_count):
+        raise ValueError("摘要计数与当前历史记录不一致")
+
+    # 找到尚未摘要的旧消息
+    new_messages = history[summarized_count:eligible_count]
+
+    #没有新增消息，不需要更新
     if not new_messages:
         return old_summary
 
+    # 将新增消息合并到旧摘要
     new_summary = update_summary(old_summary, new_messages)
 
-    new_count = len(history)
-
-    save_summary(session_id=session_id, summary=new_summary , summarized_count=new_count)
+    # 保存摘要和实际摘要进度
+    save_summary(session_id, new_summary, eligible_count)
 
     return new_summary
