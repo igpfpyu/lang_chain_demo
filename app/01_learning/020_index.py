@@ -23,12 +23,15 @@
     - 将 Token 控制接入 LangChain Runnable
 
 """
-
-from langchain_core.messages import trim_messages
-import inspect
-
-print("方法签名：")
-print(inspect.signature(trim_messages))
-
-print("\n方法说明：")
-print(inspect.getdoc(trim_messages))
+from langchain_core.messages import trim_messages, AIMessage, HumanMessage,SystemMessage
+messages=[
+    SystemMessage(content="你是一个设备维修助手。"),
+    HumanMessage(content="M001设备出现异常振动。"),
+    AIMessage(content="可能与轴承或转子有关。"),
+    HumanMessage(content="轴承温度达到85℃。"),
+    AIMessage(content="建议检查轴承状态。"),
+    HumanMessage(content="还需要检查什么？")
+]
+trimmed_messages = trim_messages(messages=messages, max_tokens=100, token_counter="approximate", strategy="last", start_on="human", include_system=True)
+for message in trimmed_messages:
+    print(f"{message.type}:{message.content}")
