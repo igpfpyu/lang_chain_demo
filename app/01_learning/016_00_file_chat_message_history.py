@@ -1,3 +1,7 @@
+"""
+    FileChatMessageHistory - 基于本地文件的聊天历史记录存储方式
+    解决的问题：如何让AI记住之前的聊天内容，并且在程序关闭、重新启动后，仍然能够读取之前的聊天记录
+"""
 import hashlib
 from pathlib import Path
 
