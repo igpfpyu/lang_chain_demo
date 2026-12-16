@@ -44,4 +44,20 @@
     * Chat Model：以消息形式输入和输出的聊天模型
     重点关注 on_chat_model_start() 以及流式生成相关事件
 
+    gettattr(obj, name[,default]) 通过属性名（字符串）获取对象的属性值
+
 """
+import inspect
+from langchain_core.callbacks import BaseCallbackHandler
+methods = [
+    "on_chat_model_start",
+    "on_llm_new_token",
+    "on_llm_end",
+    "on_llm_error",
+]
+
+for method_name in methods:
+    method = getattr(BaseCallbackHandler, method_name)
+    print(f"\n方法：{method_name}")
+    print("签名：", inspect.signature(method))
+    print("说明：", inspect.getdoc(method))
