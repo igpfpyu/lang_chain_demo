@@ -1,7 +1,7 @@
 """
     上下文窗口管理与 Token 控制
     目标：
-    - 理解模型的上下文窗口：模型音效调用能够处理的 Token 问题上限。
+    - 理解模型的上下文窗口：模型整体调用能够处理的 Token 问题上限。
         - trim_messages 根据指定策略裁剪消息列表，使其符合 Token 或消息数量限制
             - messages:list - 需要裁剪的消息
             - max_tokens:int - 裁剪后允许保留的 Token 数量上限
@@ -23,12 +23,15 @@
     - 将 Token 控制接入 LangChain Runnable
 
 """
-
-from langchain_core.messages import trim_messages
-import inspect
-
-print("方法签名：")
-print(inspect.signature(trim_messages))
-
-print("\n方法说明：")
-print(inspect.getdoc(trim_messages))
+from langchain_core.messages import trim_messages, AIMessage, HumanMessage,SystemMessage
+messages=[
+    SystemMessage(content="你是一个设备维修助手。"),
+    HumanMessage(content="M001设备出现异常振动。"),
+    AIMessage(content="可能与轴承或转子有关。"),
+    HumanMessage(content="轴承温度达到85℃。"),
+    AIMessage(content="建议检查轴承状态。"),
+    HumanMessage(content="还需要检查什么？")
+]
+trimmed_messages = trim_messages(messages=messages, max_tokens=100, token_counter="approximate", strategy="last", start_on="human", include_system=True)
+for message in trimmed_messages:
+    print(f"{message.type}:{message.content}")
