@@ -26,29 +26,24 @@ from langchain_community.chat_message_histories import FileChatMessageHistory
 if not os.getenv("DEEPSEEK_API_KEY"):
     raise SystemExit("Please set DEEPSEEK_API_KEY environment variable")
 
-#项目根目录
-BASE_DIR = Path(__file__).resolve().parents[1]
+#项目根目录 这里测试时路径地址不对
+# BASE_DIR = Path(__file__).resolve().parents[1]
+# STORAGE_DIR = BASE_DIR.parent.parent / "chat_history"
+# print('STORAGE_DIR', STORAGE_DIR)
 
 # 历史记录目录
-STORAGE_DIR = BASE_DIR.parent.parent / "chat_history"
+STORAGE_DIR = Path("chat_history") #创建一个目录路径对象
+STORAGE_DIR.mkdir(parents=True, exist_ok=True) # 创建目录：父目录不存在时一并创建，目录已经存在时不报错。
+
+
 def limit_history(data:dict) -> dict:
     messages = data["history"]
-    trimmed = trim_messages(
-        messages=messages,
-        max_tokens=1000,
-        token_counter="approximate",
-        strategy="last",
-        start_on="human",
-        include_system=False
-    )
+    trimmed = trim_messages(messages=messages, max_tokens=1000, token_counter="approximate", strategy="last", start_on="human", include_system=False)
     print(f"裁剪前历史消息数量：{len(messages)}")
     print(f"裁剪后历史消息数量：{len(trimmed)}")
-    return {
-        **data,
-        "history":trimmed
-    }
+    return {**data,  "history":trimmed}
 
-def get_session_history(session_id:str) -> None:
+def get_session_history(session_id:str) -> FileChatMessageHistory:
     file_name = hashlib.sha256(session_id.encode("utf-8")).hexdigest() + ".json"
     file_path = STORAGE_DIR / file_name
     return FileChatMessageHistory(file_path= str(file_path), ensure_ascii=False)
@@ -69,10 +64,7 @@ chat_chain = RunnableWithMessageHistory(
 def main() -> None:
     session_id = "M001"
     question=input("请输入问题：")
-    response = chat_chain.invoke(
-        {"question":question},
-        config={"configurable":{"session_id":session_id}}
-    )
+    response = chat_chain.invoke({"question":question}, config={"configurable":{"session_id":session_id}})
 
     print("\nDeepSeek 回答：")
     print(response.content)

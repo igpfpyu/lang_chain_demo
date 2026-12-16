@@ -1,7 +1,7 @@
 """
     上下文窗口管理与 Token 控制
     目标：
-    - 理解模型的上下文窗口：模型音效调用能够处理的 Token 问题上限。
+    - 理解模型的上下文窗口：模型整体调用能够处理的 Token 问题上限。
         - trim_messages 根据指定策略裁剪消息列表，使其符合 Token 或消息数量限制
             - messages:list - 需要裁剪的消息
             - max_tokens:int - 裁剪后允许保留的 Token 数量上限
