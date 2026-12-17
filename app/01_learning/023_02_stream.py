@@ -30,7 +30,7 @@
             - run_id：本次运行的唯一 ID
             - parent_run_id：父级运行 ID
             - tags：本次运行的标签
-    - on_chat_model_start() Chat Model 开始运动
+    - on_chat_model_start() Chat Model 开始运行
         - 聊天模型开始运行时触发。
         - 参数：
             - serialized：模型的序列化信息
@@ -47,17 +47,42 @@
     gettattr(obj, name[,default]) 通过属性名（字符串）获取对象的属性值
 
 """
-import inspect
-from langchain_core.callbacks import BaseCallbackHandler
-methods = [
-    "on_chat_model_start",
-    "on_llm_new_token",
-    "on_llm_end",
-    "on_llm_error",
-]
+# import inspect
+from dotenv import load_dotenv
+load_dotenv()
 
-for method_name in methods:
-    method = getattr(BaseCallbackHandler, method_name)
-    print(f"\n方法：{method_name}")
-    print("签名：", inspect.signature(method))
-    print("说明：", inspect.getdoc(method))
+from langchain_core.callbacks import BaseCallbackHandler
+
+
+# methods = [
+#     "on_chat_model_start",
+#     "on_llm_new_token",
+#     "on_llm_end",
+#     "on_llm_error",
+# ]
+#
+# for method_name in methods:
+#     method = getattr(BaseCallbackHandler, method_name)
+#     print(f"\n方法：{method_name}")
+#     print("签名：", inspect.signature(method))
+#     print("说明：", inspect.getdoc(method))
+
+
+# 自定义 CallbackHandler
+#继承回调基础类
+class MyCallbackHandler(BaseCallbackHandler):
+    # 监听聊天模型启动
+    def on_chat_model_start(self, serialized, messages, **kwargs):
+        print("\n模型开始运行")
+
+    # 监听流式文本片段
+    def on_llm_new_token(self, token, **kwargs):
+        print(f"token:{token}",end="", flush=True)
+    #监听模型正常结束
+    def on_llm_end(self, response, **kwargs):
+        print("\n模型运行结束")
+    #监听模型异常
+    def on_llm_error(self, error, **kwargs):
+        print(f"\n模型运行错误：{error}")
+
+
