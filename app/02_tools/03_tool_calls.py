@@ -11,3 +11,41 @@
             print("模型直接回答");
 
 """
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
+from langchain_core.tools import tool
+from langchain_deepseek import ChatDeepSeek
+
+@tool
+def get_bearing_temperature(device_id:str) -> int:
+    """
+    查询指定设备的轴承温度。
+
+    Args:
+       device_id: 设备编号。
+    """
+    deivce_data = {
+        "M001":85,
+        "M002":72
+    }
+    if device_id not in deivce_data:
+        raise ValueError(f"设备 {device_id} 不存在")
+
+    return deivce_data[device_id]
+
+model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
+
+model_with_tools = model.bind_tools([get_bearing_temperature])
+
+def main()->None:
+    response = model_with_tools.invoke("请查询 M001 设备的轴承温度")
+    # 5. 查看模型返回结果
+    print("模型普通回答：", response.content)
+
+    # 6. 查看工具调用请求
+    print("工具调用请求：", response.tool_calls)
+
+if __name__ == "__main__":
+    main()
