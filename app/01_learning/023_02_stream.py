@@ -1,5 +1,5 @@
 """
-    Callback 回调机制
+    Callback 回调机制 （注册事件处理器，监听模型执行过程中的事件
     BaseCallbackHandler
     所属模块：langchain_core.callbacks
     用途：回调处理器的基础类。可以继承它，重写需要监听的事件方法
@@ -19,7 +19,7 @@
         - 模型正常结束时触发
         - 参数
             - response：模型的运行结果，通常是 LLMResult。
-            - run_id：本次运行的唯一 ID
+            - run_id：本次运行的唯一 ID，
             - parent_run_id：父级运行 ID
             - tags：本次运行的标签
 
@@ -30,7 +30,7 @@
             - run_id：本次运行的唯一 ID
             - parent_run_id：父级运行 ID
             - tags：本次运行的标签
-    - on_chat_model_start() Chat Model 开始运动
+    - on_chat_model_start() Chat Model 开始运行
         - 聊天模型开始运行时触发。
         - 参数：
             - serialized：模型的序列化信息
@@ -48,16 +48,40 @@
 
 """
 import inspect
+from dotenv import load_dotenv
+load_dotenv()
+from langchain_deepseek import ChatDeepSeek
 from langchain_core.callbacks import BaseCallbackHandler
-methods = [
-    "on_chat_model_start",
-    "on_llm_new_token",
-    "on_llm_end",
-    "on_llm_error",
-]
 
-for method_name in methods:
-    method = getattr(BaseCallbackHandler, method_name)
-    print(f"\n方法：{method_name}")
-    print("签名：", inspect.signature(method))
-    print("说明：", inspect.getdoc(method))
+# methods = [
+#     "on_chat_model_start",
+#     "on_llm_new_token",
+#     "on_llm_end",
+#     "on_llm_error",
+# ]
+#
+# for method_name in methods:
+#     method = getattr(BaseCallbackHandler, method_name)
+#     print(f"\n方法：{method_name}")
+#     print("签名：", inspect.signature(method))
+#     print("说明：", inspect.getdoc(method))
+
+# streaming=True, 用来控制模型是否启用流式生成 （控制模型是否启用流式生成）
+model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, streaming=True, extra_body={"thinking":{"type":"disabled"}})
+class MyCallbackHandler(BaseCallbackHandler):
+    def on_chat_model_start(self, serialized, messages, **kwargs):
+        print("\n模型开始运行")
+    def on_llm_new_token(self, token, **kwargs):
+        print('token:', token, end="", flush=True)
+    def on_llm_end(self, response, **kwargs):
+        print("\n模型结束")
+    def on_llm_error(self, error, **kwargs):
+        print(f'\n模型运行错误 {error}', end="", flush=True)
+
+callback = MyCallbackHandler()
+
+response = model.invoke("请用100字介绍工业设备轴承的作用。", config={"callbacks":[callback]}) #
+
+print("\n\n最终回答：")
+print(response.content)
+
