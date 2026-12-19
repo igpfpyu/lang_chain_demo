@@ -97,11 +97,10 @@ chain = prompt | model | StrOutputParser()
 callback = MonitorCallback()
 
 try:
-    response = chain.invoke(
-        {"question":"工业设备轴承温度达到85℃，应该如何排查？"},
-        config={"callbacks":[callback]}
-    )
+    response = chain.invoke({"question":"工业设备轴承温度达到85℃，应该如何排查？"}, config={"callbacks":[callback]})
     print("\n\n最终回答：")
     print(response)
 except Exception as e:
     print(f"\n 主程序捕获异常 {e}")
+
+print("剩余计时记录数量：", len(callback.start_times))
