@@ -24,19 +24,26 @@
 from langchain_core.tools import tool
 
 @tool
-def get_bearing_temperature(device_id:str) -> int:
+def get_bearing_temperature(device_id:str) -> int: # 声明工具参数 device_id 的类型为字符串，模型后续可以根据用户问题生成这个参数
     """
     查询指定设备的轴承温度。
-
-    Args:
-        device_id: 设备编号。
+    Args:device_id: 设备编号。
     """
-    device_data={
-        "M001":86,
-        "M002":87,
-    }
+    device_data={"M001":86,"M002":87}
     if device_id not in device_data:
         raise ValueError(f"设置 {device_id} 不存在")
-
-
     return device_data[device_id]
+
+def main():
+    print("工具名称：", get_bearing_temperature.name)
+    # 查看工具描述
+    print("工具描述：", get_bearing_temperature.description)
+    # 查看工具参数 Schema
+    print("参数结构：", get_bearing_temperature.args)
+
+    # 执行工具
+    result = get_bearing_temperature.invoke({"device_id": "M001"}) #invoke 接收字典，是因为工具需要按照参数名称传递输入值
+    print("查询结果：", result)
+
+if __name__ == "__main__":
+    main()
