@@ -84,4 +84,3 @@ response = model.invoke("请用100字介绍工业设备轴承的作用。", conf
 
 print("\n\n最终回答：")
 print(response.content)
-
