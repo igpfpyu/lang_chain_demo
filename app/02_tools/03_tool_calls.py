@@ -26,6 +26,7 @@ def get_bearing_temperature(device_id:str) -> int:
     Args:
        device_id: 设备编号。
     """
+    print('device_id;', device_id)
     deivce_data = {
         "M001":85,
         "M002":72
@@ -36,11 +37,22 @@ def get_bearing_temperature(device_id:str) -> int:
     return deivce_data[device_id]
 
 model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
-
+# _tools = {
+#     'get_bearing_temperature':get_bearing_temperature
+# }
 model_with_tools = model.bind_tools([get_bearing_temperature])
 
 def main()->None:
+    _tools = {
+        'get_bearing_temperature':get_bearing_temperature
+    }
     response = model_with_tools.invoke("请查询 M001 设备的轴承温度")
+    tool_call = response.tool_calls[0]
+    tool_name = tool_call["name"]
+    tool_args = tool_call["args"]
+    selected_tool = _tools [tool_name]
+    result = selected_tool.invoke(tool_args)
+    print(result)
     # 5. 查看模型返回结果
     print("模型普通回答：", response.content)
 
