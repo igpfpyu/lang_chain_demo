@@ -29,7 +29,6 @@ def get_bearing_temperature(device_id:str) -> int:
     Args:
        device_id: 设备编号。
     """
-    print('device_id;', device_id)
     deivce_data = {"M001":85,  "M002":72}
     if device_id not in deivce_data:
         raise ValueError(f"设备 {device_id} 不存在")
