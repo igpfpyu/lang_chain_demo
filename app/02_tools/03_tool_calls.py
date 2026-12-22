@@ -30,14 +30,14 @@ def get_bearing_temperature(device_id:str) -> int:
        device_id: 设备编号。
     """
     print('device_id;', device_id)
-    deivce_data = {
+    device_data = {
         "M001":85,
         "M002":72
     }
-    if device_id not in deivce_data:
+    if device_id not in device_data:
         raise ValueError(f"设备 {device_id} 不存在")
 
-    return deivce_data[device_id]
+    return device_data[device_id]
 
 model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
 # _tools = {
