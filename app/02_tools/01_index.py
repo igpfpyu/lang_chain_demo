@@ -12,7 +12,7 @@
     - ToolMessage Python执行工具后返回的结果消息
 
     @tool 装饰器
-    将普通Python函数转换成Langchain Tool对象
+    将普通 Python 函数转换成 LangChain Tool对象
     @tool(name:str, description:str)
     - name:str                      指定工具名称
     - description:描述              指定工具描述

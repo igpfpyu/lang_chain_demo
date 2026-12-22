@@ -1,5 +1,4 @@
 import os
-from pyexpat.errors import messages
 
 from dotenv import load_dotenv
 load_dotenv()
@@ -8,6 +7,8 @@ from langchain_core.tools import tool
 from langchain_deepseek import ChatDeepSeek
 from langchain_core.messages import ToolMessage, HumanMessage
 
+if not os.getenv("DEEPSEEK_API_KEY"):
+    raise SystemExit("DEEPSEEK_API_KEY not set")
 @tool
 def get_bearing_temperature(device_id:str) -> int:
     """
@@ -16,11 +17,11 @@ def get_bearing_temperature(device_id:str) -> int:
    Args:
       device_id: 设备编号。
    """
-    deivce_data={"M001":85, "M002":72}
+    device_data={"M001":85, "M002":72}
 
-    if device_id not in deivce_data:
+    if device_id not in device_data:
         raise ValueError(f"设备 {device_id} 不存在")
-    return deivce_data[device_id]
+    return device_data[device_id]
 
 
 model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})

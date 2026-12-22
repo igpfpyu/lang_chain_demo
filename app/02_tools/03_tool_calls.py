@@ -18,6 +18,9 @@ load_dotenv()
 from langchain_core.tools import tool
 from langchain_deepseek import ChatDeepSeek
 
+if not os.getenv("DEEPSEEK_API_KEY"):
+    raise SystemExit("DEEPSEEK_API_KEY not set")
+
 @tool
 def get_bearing_temperature(device_id:str) -> int:
     """
