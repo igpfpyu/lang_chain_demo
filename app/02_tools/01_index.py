@@ -18,7 +18,11 @@
     - description:描述              指定工具描述
     - args_schema:Pydantic模型        自定义工具输入参数结构
     - return_direct:bool            是否直接将工具结果返回，不再让模型继续生成
-    默认情况下，工具名称来自函数名称，描述可以从 Docstring 获取
+    默认情况下，工具名称来自函数名称，描述可以从 Docstring 获取，函数的名称也需要语义化
+    语义化：
+        - 名称表达功能：让模型看到名称就能大致理解工具用途
+        - 描述明确具体：说明查询什么，不查询什么
+        - 参数名称清晰：例如使用device_id，而不是 id 或 value
 """
 
 from langchain_core.tools import tool
