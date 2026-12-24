@@ -68,13 +68,11 @@ allowed_tools = {
 
 def run_tool_calling(question:str) -> str:
     """
-    执行模型工具调用循环。
-
-    Args:
-        question: 用户提出的问题。
-
-    Returns:
-        模型最终回答。
+        执行模型工具调用循环。
+        Args:
+            question: 用户提出的问题。
+        Returns:
+            模型最终回答。
     """
     messages = [
         HumanMessage(content=question)
@@ -117,7 +115,7 @@ def run_tool_calling(question:str) -> str:
 
 def main() -> None:
     question = (
-        "请查询 M002 设备的轴承温度和当前运行状态，"
+        "请查询 M999 设备的轴承温度和当前运行状态，"
         "并根据查询结果进行简要分析。"
     )
     print(f"用户问题：{question}")
