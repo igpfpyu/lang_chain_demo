@@ -52,7 +52,7 @@ async def main() -> None:
 
     results = await asyncio.gather(
         execute_tool(get_bearing_temperature, "M001"),
-        execute_tool(get_device_status, "M001"),
+        execute_tool(get_device_status, "M002"),
         return_exceptions=True
     )
     for result in results:
