@@ -41,14 +41,26 @@ async def execute_tool(tool, device_id:str):
     result = await tool.ainvoke({"device_id": device_id})
     return result
 
+
+tool_calls=[
+    {"name": "get_bearing_temperature", "args": {"device_id": "M001"}, "id": "call_001"},
+    {"name": "get_device_status", "args": {"device_id": "M001"}, "id": "call_002"},
+]
+
 async def main() -> None:
     start_time = time.perf_counter()
 
     results = await asyncio.gather(
         execute_tool(get_bearing_temperature, "M001"),
-        execute_tool(get_device_status, "M999"),
+        execute_tool(get_device_status, "M001"),
         return_exceptions=True
     )
+    for result in results:
+        if isinstance(result, Exception):
+            print("执行失败：", result)
+        else:
+            print('执行成功：', result)
+
     print("轴承温度：", results[0])
     print("设备状态：", results[1])
     elapsed = time.perf_counter() - start_time
