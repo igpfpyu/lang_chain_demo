@@ -101,7 +101,7 @@ async def execute_tools(tool_calls:list) -> list[ToolMessage]:
 # ==========================================
 async def main() -> None:
     tool_calls =[
-        # {"name":"get_bearing_temperature", "args":{"device_id":"M001"}, "id":"call_001"},
+        {"name":"get_bearing_temperature", "args":{"device_id":"M001"}, "id":"call_001"},
         {"name":"get_device_status", "args":{"device_id":"M003"}, "id":"call_003"},
     ]
     start_time = time.perf_counter()
