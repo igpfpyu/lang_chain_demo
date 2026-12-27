@@ -1,9 +1,2 @@
-def demo():
-    a="a",
-    b={"c":2}
-    return a, b
-
-d= demo()
-print(d)
-c=*[('a', "b")]
-print(c)
+a=[1,2,3,4]
+print( type(*["a", "b","c"]))
