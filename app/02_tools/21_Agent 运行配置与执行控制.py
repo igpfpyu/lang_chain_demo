@@ -19,6 +19,7 @@ from langchain_deepseek import ChatDeepSeek
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain.agents.middleware import wrap_tool_call
 from langchain.tools import tool
+from langchain.messages import ToolMessage
 
 
 if not os.getenv("DEEPSEEK_API_KEY"):
@@ -65,13 +66,22 @@ def get_device_status(device_id:str) -> str:
 def limit_tool_calls(request, handler):
     # request 包含当前工具调用请求信息，例如工具名称和调用参数
     # handler 负责继续执行当前工具调用处理器
+    print('开始')
     global tool_call_count
     if tool_call_count >= MAX_TOOL_CALLS:
         logger.error("工具调用次数达到上限")
         return RuntimeError("工具调用次数已达到上限")
     tool_call_count += 1
     logger.info("工具调用次数：%s/%s", tool_call_count, MAX_TOOL_CALLS)
-    return handler(request)
+    try:
+        return handler(request)
+    except Exception as e:
+        print(f"工具执行失败：{e}")
+        # raise RuntimeError("工具执行失败")
+        return ToolMessage(content=f"工具执行失败：{str(e)}", tool_call_id=request.tool_call['id'])
+    finally:
+        print('结束')
+
 
 model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
 prompt="你是设备运维助手。根据工具查询结果回答，不得编造数据。"

@@ -44,7 +44,7 @@
     * Chat Model：以消息形式输入和输出的聊天模型
     重点关注 on_chat_model_start() 以及流式生成相关事件
 
-    gettattr(obj, name[,default]) 通过属性名（字符串）获取对象的属性值
+    getattr(obj, name[,default]) 通过属性名（字符串）获取对象的属性值
 
 """
 import inspect
