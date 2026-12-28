@@ -85,9 +85,8 @@ def limit_tool_calls(request, handler):
 
 model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
 prompt="你是设备运维助手。根据工具查询结果回答，不得编造数据。"
+
 # middleware 中间件列表 表示 Agent 执行工具调用时经过这个中间件
-
-
 agent = create_agent(model=model, tools=[get_bearing_temperature, get_device_status], system_prompt=prompt, middleware=[limit_tool_calls])
 
 def main() -> None:

@@ -1,18 +1,11 @@
-import os
 import logging
-from dotenv import load_dotenv
 from langchain_core.messages import ToolMessage
 
-load_dotenv()
-
+from app.config import llm
 from langchain.agents import create_agent
-from langchain_deepseek import ChatDeepSeek
 from langchain.agents.middleware import wrap_tool_call
 from langchain.tools import tool
 from langchain_core.callbacks import BaseCallbackHandler
-
-if not os.getenv("DEEPSEEK_API_KEY"):
-    raise SystemExit("DEEPSEEK_API_KEY not set")
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -44,9 +37,9 @@ def handle_tool_error(request, handler):
         return ToolMessage(content=f"工具执行失败：{str(e)}", tool_call_id=request.tool_call['id'])
 
 
-model = ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
+# ChatDeepSeek(model="deepseek-flash", temperature=0.3, extra_body={"thinking":{"type":"disabled"}})
 agent = create_agent(
-    model=model,
+    model=llm.get_model(),
     system_prompt=(
         "你是设备运维助手。"
         "根据工具返回的信息回答。"
