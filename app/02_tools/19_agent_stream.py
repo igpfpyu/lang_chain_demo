@@ -88,7 +88,7 @@ agent = create_agent(
 def main():
     try:
        agent_input = {"messages":[{"role":"user", "content":"查询 M001 的轴承温度和运行状态。"}]}
-       for chunk in agent.stream(agent_input, stream_mode="values"):
+       for chunk in agent.stream(agent_input, stream_mode="messages"):
            print("\n收到状态更新：")
            print(chunk)
     except ValueError as e:
