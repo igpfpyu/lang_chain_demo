@@ -15,7 +15,7 @@
             - after_model           每次模型响应之后执行               输出检查、工具调用检查
             - after_agent           Agent 执行结束时，只执行一次       保存结果，清理资源
             - 四个钩子都属于 langchain.agents.middleware，通过装饰器创建，也可以在 AgentMiddleware 子类中实现
-            - 四个钩子在都有两个核心参数： get hook(state, runtime):
+            - 四个钩子都有两个核心参数： get hook(state, runtime):
                 - state:AgentState 当前 Agent 状态，包含消息历史等数据
                 - runtime:Runtime  当前运行是上下文，提供运行环境信息
             - 四个钩子可以返回None或字典
