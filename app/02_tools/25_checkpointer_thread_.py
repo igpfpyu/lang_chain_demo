@@ -10,7 +10,7 @@
         -  cp = InMemorySaver(serde:SerializerProtocol | None, factory:type[defaultdict])
             - serde     自定义状态序列化方式
             - factory   内部存储容器工厂
-    ** InMemorySaver 只保存在当前 Python 进程的内存中， 适合学习和测试，程序退出后，数据不会保留。生产环境应使用数据库型Chaeckpointer
+    ** InMemorySaver 只保存在当前 Python 进程的内存中，程序退出后，数据不会保留。生产环境应使用数据库型Chaeckpointer
 """
 import logging
 from app.config.llm import get_model
