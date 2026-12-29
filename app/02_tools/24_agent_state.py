@@ -12,6 +12,7 @@
         - Annotated:给字段附件额外的元数据或处理规则
         - operator.add:可以作为列表字段的 reducer，让新数据追加到旧数据
     创建 Agent时参数有：state_schema:type[AgentState],指定 Agent 的状态结构
+        - 用于为 Agent 扩展自定义状态字段，让 Agent 在运行过程中携带超出默认消息列表的额外数据。
 
     ** 自定义字段必须符合对应的类型定义。state_schema 是结构定义，不代表状态会自动跨多次调用持久化。
 
