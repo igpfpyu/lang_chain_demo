@@ -17,7 +17,8 @@ from app.config.llm import get_model
 from langchain.agents import create_agent, AgentState
 from langchain.agents.middleware import before_model
 from langgraph.checkpoint.memory import InMemorySaver
-from langchain.tools import tool, ToolRuntime
+from langchain.tools import ToolRuntime
+from langchain_core.tools import tool
 from langgraph.types import Command
 from langchain.messages import ToolMessage
 
@@ -72,9 +73,6 @@ def get_bearing_temperature(runtime:ToolRuntime) -> Command:
         ]
     })
 
-
-checkpointer = InMemorySaver()
-
 agent = create_agent(
     model=get_model(),
     tools=[get_bearing_temperature],
@@ -87,7 +85,7 @@ agent = create_agent(
     ),
     middleware=[monitor_state],
     state_schema=DeviceAgentState,
-    checkpointer=checkpointer,
+    checkpointer=InMemorySaver(),
 )
 
 def main() -> None:
@@ -111,15 +109,12 @@ def main() -> None:
 
 
     print("\n========== 第二次调用 ==========")
-    second_result = agent.invoke({
-            "messages": [
-                {"role": "user", "content": "刚才查询的温度和风险等级是多少？"}
-            ]
-        }, config=config)
+    ct = "刚才查询的温度和风险等级是多少？"
+    second_result = agent.invoke({"messages": [{"role": "user", "content": ct}]}, config=config)
     print("\n第二次最终回答：")
     print(second_result["messages"][-1].content)
 
-    # 再次查看 State
+    # 再次查看 State 用于读取指定 Thread 当前保存的状态快照。
     second_snapshot = agent.get_state(config)
     # - snapshot.values：当前 State 数据。
     # - snapshot.config：当前检查点配置。
