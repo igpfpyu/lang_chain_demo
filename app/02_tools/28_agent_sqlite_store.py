@@ -1,7 +1,12 @@
 """
     SqliteStore
     持久化长期记忆
-
+    SqliteStore.from_conn_string(path)	创建数据库 Store
+    store.setup()	初始化数据库表结构
+    store.put()	保存数据
+    store.get()	读取数据
+    store.search()	搜索数据
+    store.delete()	删除数据
 """
 from pathlib import Path
 from app.config.llm import get_model
@@ -12,7 +17,7 @@ from langchain.tools import ToolRuntime
 
 # write：保存设备信息
 # read：重新运行程序，读取之前保存的信息
-MODE = "read"
+MODE = "write"
 
 # 数据库放在项目根目录
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -40,7 +45,7 @@ def main() -> None:
 
         agent = create_agent(
             model=get_model(),
-            tools=[ save_device_location, get_device_location],
+            tools=[save_device_location, get_device_location],
             system_prompt=(
                 "你是设备运维助手。"
                 "用户要求保存设备安装位置时，必须调用保存工具。"
@@ -49,21 +54,8 @@ def main() -> None:
             ),
             store=store
         )
-        if MODE == "write":
-            config = {
-                "configurable":{"thread_id":"thread-A"}
-            }
-            question = "记录一下：M001 设备安装在一号车间。"
-        elif MODE == "read":
-            # Thread B：读取信息
-            config = {
-                "configurable": {
-                    "thread_id": "thread-B",
-                }
-            }
-            question = "M001 设备安装在哪个车间？"
-        else:
-            raise ValueError("MODE 只能是 Write 或 Read")
+        config = {"configurable": {"thread_id": MODE}}
+        question = "M001 设备安装在哪个车间？"
 
         result = agent.invoke({"messages":[{"role":"user", "content":question}]}, config=config)
         print("\nAgent 回答：")
