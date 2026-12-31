@@ -20,10 +20,10 @@
     store.search(("factory", "devices"), limit=10) 搜索指定 Namespace 前缀下的数据。返回 Item 列表
         参数：
             - namespace_perfix:tuple[str, ...]  搜索的命名空间前缀
-            - query:str  语义搜索内容，需要索引支持
-            - filter:dict  根据数据字段过滤
-            - limit:int  最大返回的数量
-            - offset:int  路过前面的结果数量
+            - query:str         语义搜索内容，需要索引支持
+            - filter:dict       根据数据字段过滤
+            - limit:int         最大返回的数量
+            - offset:int        路过前面的结果数量
     store.delete(("factory", "devices"), "M001")  删除指定数据
         参数：namespace, key
 

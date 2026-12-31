@@ -1,7 +1,8 @@
 """
     SqliteStore
     持久化长期记忆
-
+    namespace
+        - 标识来自可信的身份认证上下文，不能直接相信模型传入的用户ID，Namespace 是数据组织方式，不自动代替权限校验
 """
 from pathlib import Path
 from app.config.llm import get_model
