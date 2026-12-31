@@ -9,28 +9,27 @@ from langgraph.store.sqlite import SqliteStore
 # 数据库放在项目根目录
 BASE_DIR = Path(__file__).resolve().parents[2]
 DB_PATH = BASE_DIR / "device_memory.sqlite"
-
+devices = [
+    {
+        "device_id": "M001",
+        "workshop": "一号车间",
+        "status": "running",
+    },
+    {
+        "device_id": "M002",
+        "workshop": "二号车间",
+        "status": "stopped",
+    },
+    {
+        "device_id": "M003",
+        "workshop": "一号车间",
+        "status": "running",
+    },
+]
 
 def main() -> None:
-    with SqliteStore(DB_PATH) as store:
+    with SqliteStore.from_conn_string(DB_PATH) as store:
         store.setup()
-        devices=[
-            {
-                "device_id": "M001",
-                "workshop": "一号车间",
-                "status": "running",
-            },
-            {
-                "device_id": "M002",
-                "workshop": "二号车间",
-                "status": "stopped",
-            },
-            {
-                "device_id": "M003",
-                "workshop": "一号车间",
-                "status": "running",
-            },
-        ]
         for device in devices:
             store.put(("factories", "F001", "devices"), device['device_id'], {"workshop":device['workshop'], "status":device['status']})
         store.put(("factories", "F002", "devices"), "M001", {"workshop": "三号车间", "status": "running"})
