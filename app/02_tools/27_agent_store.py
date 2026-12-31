@@ -1,6 +1,7 @@
 """
     Store - 跨 Thread 长期记忆
     - 不是 Thread 之间，如何共享和读取长期保存的数据
+    store.setup()   初始化数据库表结构
     store.put(namespace=("factory", "devices"), key="M001", value={"workshop":"一号车间"})
         保存或更新一条数据
         @params nanmespace:tuple[str, ...] 数据所属命名空间
