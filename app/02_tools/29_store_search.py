@@ -11,8 +11,8 @@
 from pathlib import Path
 from langgraph.store.sqlite import SqliteStore
 # 数据库放在项目根目录
-BASE_DIR = Path(__file__).resolve().parents[2]
-DB_PATH = BASE_DIR / "device_memory.sqlite"
+BASE_DIR:str = str(Path(__file__).resolve().parents[2])
+DB_PATH:str =f"{BASE_DIR}/device_memory.sqlite"
 devices = [
     {
         "device_id": "M001",
