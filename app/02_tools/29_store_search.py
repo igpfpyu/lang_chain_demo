@@ -3,6 +3,10 @@
     持久化长期记忆
     namespace
         - 标识来自可信的身份认证上下文，不能直接相信模型传入的用户ID，Namespace 是数据组织方式，不自动代替权限校验
+    store.get() 通过完整的 Namespace 和 Key 精确读取一条数据
+    store.search() 通过 Namespace 前缀查找多条数据，可以附加过滤条件
+
+    * list_namespaces() 查看 Namespace 结构
 """
 from pathlib import Path
 from langgraph.store.sqlite import SqliteStore
