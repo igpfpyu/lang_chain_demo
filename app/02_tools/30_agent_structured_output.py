@@ -27,8 +27,9 @@ class DeviceReport(BaseModel):
     """工业设备运行分析报告我"""
     device_id:str = Field(description="设备编号")
     temperature:float = Field(description="轴承温度，单位为摄氏度")
-    risk_level:Literal["low", "midem", "high", "unknown"]=Field(description="设备风险等级")
+    risk_level:Literal["low", "medium", "high", "unknown"]=Field(description="设备风险等级")
     suggestion:str = Field(description="设备维护建议")
+    maintenance_required:bool=Field(description="是否需要进行设备维护")
 
 # response_format Schema 或策略对象，指定结构化输出格式
 
@@ -41,20 +42,25 @@ agent = create_agent(
         "不得编造用户没有提供的设备编号和温度。"
         "如果无法判断风险等级，使用 unknown。"
     ),
-    response_format=ToolStrategy(DeviceReport))
+    response_format=ToolStrategy(DeviceReport, handle_errors=True)
+)
 
 def main() -> None:
-    result = agent.invoke({"messages":{"role":"user", "content":"M001设备轴承温度为85℃，请分析设备运行情况。"}})
-    report = result['structured_response']
-    print("设备分析报告：")
-    print("设备编号：", report.device_id)
-    print("轴承温度：", report.temperature)
-    print("风险等级：", report.risk_level)
-    print("维护建议：", report.suggestion)
+    try:
+        result = agent.invoke({"messages":{"role":"user", "content":"分析 M001 设备"}})
+        report = result['structured_response']
+        print("设备分析报告：")
+        print("设备编号：", report.device_id)
+        print("轴承温度：", report.temperature)
+        print("风险等级：", report.risk_level)
+        print("维护建议：", report.suggestion)
+        print("维护建议：", report.maintenance_required)
 
-    print("\n完整字典：")
-    print(report.model_dump())
-    print("\nAgent 消息数量：", len(result['messages']))
+        print("\n完整字典：")
+        print(report.model_dump())
+        print("\nAgent 消息数量：", len(result['messages']))
+    except Exception as e:
+        print("Agent执行失败", e)
 
 if __name__ == "__main__":
     main()
