@@ -46,7 +46,7 @@ def shutdown_device(device_id:str) -> str:
     # 本次仅模拟停机，不操作真实设备
     return f"设备 {device_id} 已成功停机（模拟操作）"
 
-hitl = HumanInTheLoopMiddleware(interrupt_on={"shutdown_device":{"allowed_decisions":["approve", "reject"]}})
+hitl = HumanInTheLoopMiddleware(interrupt_on={"shutdown_device":{"allowed_decisions":["approve", "edit", "reject"]}})
 cp = SqliteSaver(conn)
 cp.setup()
 agent = create_agent(
@@ -79,6 +79,21 @@ def main() -> None:
         decisiton = input("\n请输入审批结果（approve/reject）：").strip().lower()
         if decisiton == "approve":
             resume_data = {"decisions":[{"type":"approve"}]}
+        elif decisiton == "edit":
+            new_device_id=input('请输入修改后的设备编号：')
+            resume_data={
+                "decisions":[
+                    {
+                        "type":"edit",
+                        "edited_action":{
+                            "name":'shutdown_device',
+                            "args":{
+                                "device_id":new_device_id
+                            }
+                        }
+                    }
+                ]
+            }
         elif decisiton == "reject":
             reason = input("请输入拒绝原因")
             resume_data={"decisions":[{"type":"reject", "message":reason}]}
